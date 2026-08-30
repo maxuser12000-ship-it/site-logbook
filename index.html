@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site Logbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#161D28;
+    --navy-2:#1F2836;
+    --amber:#E8A33D;
+    --amber-dim:#a8792f;
+    --paper:#F2EDE3;
+    --paper-dim:#cfc9bb;
+    --ink:#3A3F47;
+    --green:#6C9A76;
+    --red:#C2694F;
+    --line: rgba(242,237,227,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, #212b3a 0%, transparent 45%),
+      radial-gradient(circle at 90% 100%, #1b2432 0%, transparent 50%),
+      var(--navy);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:2px solid var(--amber);
+    padding-bottom:14px; margin-bottom:22px;
+  }
+  h1{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700; font-size:34px; letter-spacing:0.5px;
+    margin:0; text-transform:uppercase; color:var(--paper);
+  }
+  h1 span{color:var(--amber);}
+  .subtitle{font-size:12px; color:var(--paper-dim); font-family:'Space Mono',monospace; margin-top:4px;}
+  .rate-box{
+    font-family:'Space Mono',monospace; text-align:right; font-size:12px; color:var(--paper-dim);
+  }
+  .rate-box input{
+    width:56px; background:transparent; border:1px solid var(--line); color:var(--amber);
+    font-family:'Space Mono',monospace; font-size:14px; padding:3px 5px; border-radius:3px; text-align:right;
+  }
+
+  .weeknav{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--navy-2); border:1px solid var(--line); border-radius:8px;
+    padding:10px 14px; margin-bottom:20px;
+  }
+  .weeknav button{
+    background:none; border:1px solid var(--line); color:var(--paper);
+    font-family:'Space Mono',monospace; padding:6px 10px; border-radius:5px; cursor:pointer; font-size:13px;
+  }
+  .weeknav button:hover{border-color:var(--amber); color:var(--amber);}
+  .weeknav button:disabled{opacity:0.3; cursor:not-allowed;}
+  .weeknav button:disabled:hover{border-color:var(--line); color:var(--paper);}
+  .weeknav .label{font-family:'Barlow Condensed',sans-serif; font-size:18px; letter-spacing:0.5px;}
+  .weeknav .thisweek{
+    font-size:11px; color:var(--amber-dim); font-family:'Space Mono',monospace; cursor:pointer; text-decoration:underline;
+  }
+
+  .day-group{margin-bottom:22px;}
+  .day-total{
+    display:flex; justify-content:space-between;
+    font-family:'Space Mono',monospace; font-size:11.5px; color:var(--amber-dim);
+    padding:6px 4px 0; letter-spacing:0.3px;
+  }
+  .day-total em{color:var(--paper-dim); font-style:normal;}
+  .day-label{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; letter-spacing:2.5px;
+    text-transform:uppercase; color:var(--amber); margin:0 0 8px 2px;
+    display:flex; align-items:center; gap:8px;
+    text-shadow:0 1px 2px rgba(0,0,0,0.4);
+  }
+  .day-label::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  .stub{
+    display:flex; align-items:center; gap:14px;
+    background:var(--paper); color:var(--ink);
+    border-radius:6px; padding:12px 14px; margin-bottom:8px;
+    border-left:5px solid var(--amber);
+    position:relative; overflow:hidden;
+    transition:transform .12s ease;
+  }
+  .stub.done{border-left-color:var(--green); opacity:0.72;}
+  .check{
+    width:26px; height:26px; border-radius:50%; border:2px solid var(--ink);
+    flex:0 0 26px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:14px; background:transparent; color:transparent;
+    transition:all .12s ease;
+  }
+  .stub.done .check{background:var(--green); border-color:var(--green); color:var(--paper);}
+  .stub-info{flex:1; min-width:0;}
+  .site{font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:19px; line-height:1.1;}
+  .meta{font-family:'Space Mono',monospace; font-size:11.5px; color:#6b7280; margin-top:2px;}
+  .dur-edit{
+    font-family:'Space Mono',monospace; font-size:13px; text-align:right; color:var(--ink);
+    display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+  }
+  .dur-edit input{
+    width:52px; text-align:right; border:1px solid var(--paper-dim); background:#fff;
+    border-radius:4px; font-family:'Space Mono',monospace; font-size:13px; padding:3px 5px;
+  }
+  .stamp{
+    position:absolute; right:-10px; top:-10px;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px;
+    color:var(--green); border:2px solid var(--green); border-radius:50%;
+    width:52px; height:52px; display:flex; align-items:center; justify-content:center;
+    transform:rotate(18deg); opacity:0; transition:opacity .15s ease; text-align:center; line-height:1.1;
+    text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .stub.done .stamp{opacity:0.85;}
+
+  .ledger{
+    margin-top:28px; background:var(--navy-2); border:1px solid var(--line);
+    border-radius:10px; padding:18px 20px;
+  }
+  .ledger-title{
+    font-family:'Barlow Condensed',sans-serif; font-size:16px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--paper-dim); margin-bottom:12px;
+  }
+  .ledger-subtitle{
+    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.5px;
+    text-transform:none; color:var(--amber-dim);
+  }
+  .ledger-row{
+    display:flex; justify-content:space-between; font-family:'Space Mono',monospace;
+    font-size:13px; padding:6px 0; border-bottom:1px dashed var(--line); color:var(--paper-dim);
+  }
+  .ledger-row.total{
+    border-bottom:none; margin-top:6px; padding-top:12px; border-top:2px solid var(--amber);
+    font-size:20px; color:var(--amber); font-weight:700;
+  }
+  .ledger-row span:last-child{color:var(--paper);}
+  .ledger-row.total span:last-child{color:var(--amber);}
+
+  .ledger.extras{margin-top:16px;}
+  .extra-row{
+    display:flex; align-items:center; gap:10px; padding:8px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .extra-row .settle{
+    width:20px; height:20px; border-radius:50%; border:2px solid var(--paper-dim);
+    flex:0 0 20px; cursor:pointer; background:transparent;
+  }
+  .extra-row.settled .settle{background:var(--green); border-color:var(--green);}
+  .extra-row .desc{flex:1; font-size:13px; color:var(--paper);}
+  .extra-row.settled .desc{color:var(--paper-dim); text-decoration:line-through;}
+  .extra-row .amt{font-family:'Space Mono',monospace; font-size:13px; color:var(--amber-dim);}
+  .extra-row .del{
+    background:none; border:none; color:var(--paper-dim); cursor:pointer; font-size:15px; padding:0 2px;
+  }
+  .extra-row .del:hover{color:var(--red);}
+  .extra-form{
+    display:flex; gap:8px; margin-top:10px; margin-bottom:4px;
+  }
+  .extra-form input[type="text"]{
+    flex:1; background:var(--navy); border:1px solid var(--line); color:var(--paper);
+    border-radius:5px; padding:8px 10px; font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .extra-form input[type="number"]{
+    width:80px; background:var(--navy); border:1px solid var(--line); color:var(--amber);
+    border-radius:5px; padding:8px 8px; font-family:'Space Mono',monospace; font-size:13px;
+  }
+  .extra-form button{
+    background:var(--amber); border:none; color:var(--navy); font-weight:700;
+    border-radius:5px; padding:8px 14px; font-family:'Barlow Condensed',sans-serif;
+    font-size:14px; letter-spacing:0.5px; cursor:pointer; text-transform:uppercase;
+  }
+  .extra-form button:hover{background:#f0b158;}
+
+  .schedule-manager{margin-top:16px;}
+  .sched-day-group{margin-bottom:6px;}
+  .sched-day-label{
+    font-family:'Space Mono',monospace; font-size:11px; color:var(--amber-dim);
+    text-transform:uppercase; letter-spacing:1px; margin:10px 0 4px;
+  }
+  .sched-row{
+    display:flex; align-items:center; gap:10px; padding:6px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .sched-row .site{font-family:'Inter',sans-serif; font-weight:500; font-size:13px; flex:1; color:var(--paper);}
+  .sched-row .dur{font-family:'Space Mono',monospace; font-size:12px; color:var(--paper-dim);}
+  .sched-row .del{
+    background:none; border:none; color:var(--paper-dim); cursor:pointer; font-size:15px; padding:0 2px;
+  }
+  .sched-row .del:hover{color:var(--red);}
+  .schedule-form{
+    display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;
+  }
+  .schedule-form select{
+    background:var(--navy); border:1px solid var(--line); color:var(--paper);
+    border-radius:5px; padding:8px 6px; font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .schedule-form input[type="text"]{
+    flex:1; min-width:100px; background:var(--navy); border:1px solid var(--line); color:var(--paper);
+    border-radius:5px; padding:8px 10px; font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .schedule-form input[type="number"]{
+    width:64px; background:var(--navy); border:1px solid var(--line); color:var(--amber);
+    border-radius:5px; padding:8px 6px; font-family:'Space Mono',monospace; font-size:13px;
+  }
+  .schedule-form button{
+    background:var(--amber); border:none; color:var(--navy); font-weight:700;
+    border-radius:5px; padding:8px 14px; font-family:'Barlow Condensed',sans-serif;
+    font-size:14px; letter-spacing:0.5px; cursor:pointer; text-transform:uppercase;
+  }
+  .schedule-form button:hover{background:#f0b158;}
+
+  .ledger.grand{padding:14px 20px;}
+  .grand-total{border-top-color:var(--green) !important;}
+  .grand-total span:last-child{color:var(--green) !important;}
+
+  .dashboard{
+    background:linear-gradient(160deg, #1c2a24 0%, var(--navy-2) 60%);
+    border:1px solid var(--green); border-radius:10px;
+    padding:16px 20px; margin-bottom:20px;
+  }
+  .dashboard-title{
+    font-family:'Barlow Condensed',sans-serif; font-size:17px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--green); margin-bottom:10px;
+  }
+  .dash-row{
+    display:flex; justify-content:space-between; font-family:'Space Mono',monospace;
+    font-size:13px; padding:5px 0; border-bottom:1px dashed var(--line); color:var(--paper-dim);
+  }
+  .dash-row span:last-child{color:var(--paper);}
+  .dash-row.total{
+    border-bottom:none; margin-top:6px; padding-top:10px; border-top:2px solid var(--green);
+    font-size:19px; font-weight:700; color:var(--green);
+  }
+  .dash-row.total span:last-child{color:var(--green);}
+
+  .paid-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Space Mono',monospace; font-size:12px; color:var(--paper-dim);
+    margin-top:8px;
+  }
+  .paid-btn{
+    background:none; border:1px solid var(--amber-dim); color:var(--amber);
+    font-family:'Space Mono',monospace; font-size:12px; padding:6px 12px;
+    border-radius:5px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .paid-btn:hover{border-color:var(--amber);}
+  .paid-btn.is-paid{
+    background:var(--green); border-color:var(--green); color:var(--navy); font-weight:700;
+  }
+
+  .history{margin-top:28px;}
+  .history-title{
+    font-family:'Barlow Condensed',sans-serif; font-size:16px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--paper-dim); margin-bottom:10px;
+  }
+  .hist-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Space Mono',monospace; font-size:12.5px; color:var(--paper-dim);
+    padding:8px 4px; border-bottom:1px solid var(--line); cursor:pointer;
+  }
+  .hist-row:hover{color:var(--amber);}
+  .hist-row .pay{color:var(--amber-dim);}
+  .hist-row.paid .pay{color:var(--green);}
+  .hist-row.paid span:first-child{color:var(--green);}
+  .empty{font-family:'Space Mono',monospace; font-size:12px; color:var(--paper-dim); padding:6px 4px;}
+
+  .history.monthly{margin-top:20px;}
+  .close-month-btn{
+    width:100%; margin-top:12px; background:none; border:1px solid var(--amber-dim);
+    color:var(--amber); font-family:'Barlow Condensed',sans-serif; font-size:15px;
+    letter-spacing:1px; text-transform:uppercase; padding:10px; border-radius:6px; cursor:pointer;
+  }
+  .close-month-btn:hover{border-color:var(--amber); background:rgba(232,163,61,0.08);}
+  .close-month-hint{
+    font-family:'Space Mono',monospace; font-size:11px; color:var(--paper-dim);
+    text-align:center; margin-top:8px;
+  }
+
+  footer{
+    margin-top:14px; text-align:center; font-family:'Space Mono',monospace;
+    font-size:10.5px; color:var(--paper-dim); letter-spacing:0.5px;
+  }
+
+  .tab-page{display:none;}
+  .tab-page.active{display:block;}
+
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0;
+    display:flex; background:#10161f; border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index:50;
+  }
+  .tab-btn{
+    flex:1; background:none; border:none; color:var(--paper-dim);
+    font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:0.5px;
+    text-transform:uppercase; padding:8px 4px; border-radius:8px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .tab-btn .ico{font-size:17px;}
+  .tab-btn.active{color:var(--amber); background:rgba(232,163,61,0.10);}
+  body{padding-bottom:78px;}
+
+  .month-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+  .month-card{
+    background:var(--navy-2); border:1px solid var(--line); border-left:4px solid var(--amber);
+    border-radius:8px; padding:12px; cursor:pointer;
+  }
+  .month-card.paid{border-left-color:var(--green);}
+  .month-card:hover{border-color:var(--amber);}
+  .mc-week{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; color:var(--paper);}
+  .mc-dates{font-family:'Space Mono',monospace; font-size:10.5px; color:var(--paper-dim); margin-bottom:8px;}
+  .mc-hours{font-family:'Space Mono',monospace; font-size:12px; color:var(--paper);}
+  .mc-planned{color:var(--paper-dim);}
+  .mc-pay{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; color:var(--amber); margin-top:2px;}
+  .mc-status{
+    font-family:'Space Mono',monospace; font-size:10.5px; letter-spacing:0.5px;
+    text-transform:uppercase; color:var(--amber-dim); margin-top:6px;
+  }
+  .month-card.paid .mc-status{color:var(--green);}
+
+  .reset-btn{
+    width:100%; margin-top:10px; background:none; border:1px dashed var(--paper-dim);
+    color:var(--paper-dim); font-family:'Space Mono',monospace; font-size:11px;
+    padding:7px; border-radius:5px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .reset-btn:hover{color:var(--red); border-color:var(--red);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Site <span>Logbook</span></h1>
+      <div class="subtitle" id="weekRangeLabel">—</div>
+    </div>
+    <div class="rate-box">
+      RATE $<input type="number" id="rateInput" value="20" min="0" step="0.5"> /hr
+      <div style="margin-top:6px;">TRAVEL $<input type="number" id="travelInput" value="10" min="0" step="0.5"> /wk</div>
+    </div>
+  </header>
+
+  <div id="page-dashboard" class="tab-page active">
+    <div class="dashboard">
+      <div class="dashboard-title">Money Dashboard</div>
+      <div class="dash-row"><span>Weeks logged</span><span id="dashWeeks">0</span></div>
+      <div class="dash-row"><span>Hours logged (all-time)</span><span id="dashHours">0 min</span></div>
+      <div class="dash-row"><span>Owed — unpaid weeks</span><span id="dashOwed">$0.00</span></div>
+      <div class="dash-row"><span>Pending / other</span><span id="dashPending">$0.00</span></div>
+      <div class="dash-row total"><span>Total to collect</span><span id="dashTotal">$0.00</span></div>
+    </div>
+
+    <div class="history monthly">
+      <div class="history-title">Monthly Earnings</div>
+      <div id="monthlyList"><div class="empty">No months closed yet.</div></div>
+      <button id="closeMonthBtn" class="close-month-btn">Close current 4-week cycle</button>
+      <div class="close-month-hint" id="cycleProgress"></div>
+    </div>
+
+    <footer id="siteFooter">PHARMACO · KIA PUAWAI · CARSON · COGNEX · MARIPOSA · RED CELLAR</footer>
+  </div>
+
+  <div id="page-month" class="tab-page">
+    <div class="dashboard-title" style="margin:4px 0 2px;">Current Month — 4 Weeks</div>
+    <div class="close-month-hint" id="monthTabHint" style="text-align:left; margin-top:0;"></div>
+    <div class="month-grid" id="monthGrid"></div>
+  </div>
+
+  <div id="page-week" class="tab-page">
+    <div class="weeknav">
+      <button id="prevWeek">← prev</button>
+      <div>
+        <div class="label" id="weekLabel">This week</div>
+        <div class="thisweek" id="jumpToday">jump to current week</div>
+      </div>
+      <button id="nextWeek">next →</button>
+    </div>
+
+    <div id="days"></div>
+
+    <div class="ledger">
+      <div class="ledger-title">Weekly Ledger</div>
+      <div class="ledger-row"><span>Worked (logged)</span><span id="ledgerLogged">0:00</span></div>
+      <div class="ledger-row"><span>Remaining (unlogged, planned)</span><span id="ledgerRemaining">0:00</span></div>
+      <div class="ledger-row"><span>Travel allowance</span><span id="ledgerTravel">$10.00</span></div>
+      <div class="ledger-row total"><span>Pay so far (logged)</span><span id="ledgerPay">$0.00</span></div>
+      <div class="paid-row">
+        <span>This week</span>
+        <button id="paidToggle" class="paid-btn">Mark as paid</button>
+      </div>
+    </div>
+
+    <div class="ledger extras">
+      <div class="ledger-title">Pending / Other <span class="ledger-subtitle">(this week only)</span></div>
+      <div id="extrasList"></div>
+      <div class="extra-form">
+        <input type="text" id="extraDesc" placeholder="e.g. payment pending from July">
+        <input type="number" id="extraAmount" placeholder="$" step="0.01">
+        <button id="extraAdd">Add</button>
+      </div>
+      <div class="ledger-row total"><span>Total outstanding</span><span id="extrasTotal">$0.00</span></div>
+    </div>
+
+    <div class="ledger grand">
+      <div class="ledger-row total grand-total"><span>Grand total (week + pending)</span><span id="grandTotal">$0.00</span></div>
+    </div>
+
+    <div class="ledger schedule-manager">
+      <div class="ledger-title">Manage Schedule</div>
+      <div id="scheduleList"></div>
+      <div class="schedule-form">
+        <select id="schedDay">
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+        </select>
+        <input type="text" id="schedSite" placeholder="Site name">
+        <input type="number" id="schedDur" placeholder="min" min="5" step="5" value="60">
+        <button id="schedAdd">Add site</button>
+      </div>
+      <button id="resetScheduleBtn" class="reset-btn">Reset to default sites</button>
+    </div>
+
+    <div class="history">
+      <div class="history-title">Past Weeks</div>
+      <div id="historyList"><div class="empty">No completed weeks yet.</div></div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="dashboard"><span class="ico">📊</span>Dashboard</button>
+    <button class="tab-btn" data-tab="month"><span class="ico">🗓️</span>Month</button>
+    <button class="tab-btn" data-tab="week"><span class="ico">📋</span>Week</button>
+  </nav>
+
+</div>
+
+<script>
+// Local, on-device storage adapter (mirrors the storage interface
+// used elsewhere in this file, but backed by the browser's own localStorage —
+// no external service involved, so it works from a plain saved file or any static host).
+const storage = {
+  async get(key){
+    const v = localStorage.getItem('logbook:'+key);
+    return v===null ? null : {key, value:v};
+  },
+  async set(key, value){
+    localStorage.setItem('logbook:'+key, value);
+    return {key, value};
+  },
+  async delete(key){
+    localStorage.removeItem('logbook:'+key);
+    return {key, deleted:true};
+  },
+  async list(prefix){
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith('logbook:'+(prefix||''))) keys.push(k.replace('logbook:',''));
+    }
+    return {keys};
+  }
+};
+
+const DAY_ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DEFAULT_SCHEDULE = [
+  {day:'Monday',    site:'Pharmaco',    dur:60},
+  {day:'Wednesday', site:'Pharmaco',    dur:60},
+  {day:'Wednesday', site:'Kia Puawai',  dur:75},
+  {day:'Wednesday', site:'Carson',      dur:60},
+  {day:'Friday',    site:'Pharmaco',    dur:60},
+  {day:'Friday',    site:'Kia Puawai',  dur:75},
+  {day:'Friday',    site:'Cognex',      dur:30},
+  {day:'Saturday',  site:'Carson',      dur:60},
+  {day:'Saturday',  site:'Mariposa',    dur:30},
+  {day:'Saturday',  site:'Red Cellar',  dur:60},
+];
+let SCHEDULE = DEFAULT_SCHEDULE.map(s=>({...s}));
+const START_HOUR = 18; // 6pm
+const MIN_MONDAY = new Date('2026-08-03T00:00:00'); // tracking starts this week
+
+function pad(n){return n.toString().padStart(2,'0');}
+function fmtHM(mins){
+  const h = Math.floor(mins/60), m = mins%60;
+  if(h===0) return m+' min';
+  if(m===0) return h+(h===1?' hr':' hrs');
+  return h+(h===1?' hr ':' hrs ')+m+' min';
+}
+function fmtClock(minsFromMidnight){
+  let h = Math.floor(minsFromMidnight/60), m = minsFromMidnight%60;
+  const ap = h>=12 ? 'pm':'am';
+  let h12 = h%12; if(h12===0) h12=12;
+  return h12+':'+pad(m)+ap;
+}
+function mondayOf(d){
+  const date = new Date(d);
+  const day = date.getDay(); // 0 Sun..6 Sat
+  const diff = (day===0? -6 : 1-day);
+  date.setDate(date.getDate()+diff);
+  date.setHours(0,0,0,0);
+  return date;
+}
+function isoDate(d){
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function weekIndexFor(monday){
+  const cs = new Date(cycleStart+'T00:00:00');
+  const diffDays = Math.round((monday - cs)/(1000*60*60*24));
+  if(diffDays<0) return null;
+  return Math.floor(diffDays/7)+1;
+}
+
+function buildDefaultEntries(){
+  const entries = [];
+  const cursors = {};
+  SCHEDULE.forEach(s=>{
+    if(cursors[s.day]===undefined) cursors[s.day] = START_HOUR*60;
+    entries.push({
+      id: s.day+'::'+s.site,
+      day: s.day, site:s.site, planned:s.dur, start:cursors[s.day],
+      completed:false, actual:null
+    });
+    cursors[s.day] += s.dur;
+  });
+  return entries;
+}
+
+// Folds any schedule shifts not already present in a saved week's entries
+// (e.g. a site added after that week was first logged) onto the end of that day.
+function mergeScheduleIntoEntries(entries){
+  const cursors = {};
+  entries.forEach(e=>{
+    const end = e.start + (e.actual ?? e.planned);
+    cursors[e.day] = Math.max(cursors[e.day] ?? (START_HOUR*60), end);
+  });
+  let added = false;
+  SCHEDULE.forEach(s=>{
+    const id = s.day+'::'+s.site;
+    if(!entries.find(e=>e.id===id)){
+      if(cursors[s.day]===undefined) cursors[s.day] = START_HOUR*60;
+      entries.push({id, day:s.day, site:s.site, planned:s.dur, start:cursors[s.day], completed:false, actual:null});
+      cursors[s.day] += s.dur;
+      added = true;
+    }
+  });
+  return added;
+}
+
+async function withRetry(fn, attempts=3, delayMs=400){
+  let lastErr;
+  for(let i=0;i<attempts;i++){
+    try{
+      return await fn();
+    }catch(e){
+      lastErr = e;
+      if(i<attempts-1) await new Promise(r=>setTimeout(r, delayMs*(i+1)));
+    }
+  }
+  throw lastErr;
+}
+
+let saveErrorShown = false;
+function flashSaveError(){
+  if(saveErrorShown) return;
+  saveErrorShown = true;
+  const el = document.createElement('div');
+  el.textContent = "Couldn't save — check your connection. Your change is kept on screen; try tapping it again in a moment.";
+  el.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;background:#C2694F;color:#fff;'+
+    'font-family:Space Mono,monospace;font-size:12px;padding:10px 14px;border-radius:6px;z-index:999;';
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.remove(); saveErrorShown=false; }, 4000);
+}
+let rate = 20, travelPay = 10;
+let lastWeekPay = 0;
+let lastExtrasOutstanding = 0;
+let cycleStart = isoDate(MIN_MONDAY); // start of the current 4-week earning cycle
+let currentMonday = mondayOf(new Date());
+let currentEntries = buildDefaultEntries();
+let currentPaid = false;
+let currentExtras = [];
+
+async function loadSettings(){
+  try{
+    const r = await withRetry(()=>storage.get('settings', false));
+    if(r && r.value){
+      const s = JSON.parse(r.value);
+      rate = s.rate ?? 20;
+      travelPay = s.travelPay ?? (s.travelMinutes != null ? (s.travelMinutes/60)*rate : 10);
+      cycleStart = s.cycleStart ?? isoDate(MIN_MONDAY);
+    }
+  }catch(e){ /* no settings yet */ }
+  document.getElementById('rateInput').value = rate;
+  document.getElementById('travelInput').value = travelPay;
+}
+async function saveSettings(){
+  try{
+    await withRetry(()=>storage.set('settings', JSON.stringify({rate, travelPay, cycleStart}), false));
+  }catch(e){ console.warn('settings save failed', e); flashSaveError(); }
+}
+
+async function loadWeek(monday){
+  const key = 'week:'+isoDate(monday);
+  try{
+    const r = await withRetry(()=>storage.get(key, false));
+    if(r && r.value){
+      const data = JSON.parse(r.value);
+      const entries = Array.isArray(data) ? data : data.entries;
+      const paid = Array.isArray(data) ? false : !!data.paid;
+      const weekExtras = Array.isArray(data) ? [] : (data.extras || []);
+      const added = mergeScheduleIntoEntries(entries);
+      if(added) await saveWeek(monday, entries, paid, weekExtras);
+      return {entries, paid, extras: weekExtras};
+    }
+  }catch(e){ /* not stored yet */ }
+  return {entries: buildDefaultEntries(), paid:false, extras:[]};
+}
+async function saveWeek(monday, entries, paid, extras){
+  const key = 'week:'+isoDate(monday);
+  try{
+    await withRetry(()=>storage.set(key, JSON.stringify({entries, paid: !!paid, extras: extras||[]}), false));
+    return true;
+  }catch(e){
+    console.warn('week save failed', e);
+    flashSaveError();
+    return false;
+  }
+}
+
+async function loadSchedule(){
+  try{
+    const r = await withRetry(()=>storage.get('schedule', false));
+    if(r && r.value) return JSON.parse(r.value);
+  }catch(e){ /* none yet, use default */ }
+  return DEFAULT_SCHEDULE.map(s=>({...s}));
+}
+async function saveSchedule(list){
+  try{
+    await withRetry(()=>storage.set('schedule', JSON.stringify(list), false));
+    return true;
+  }catch(e){
+    console.warn('schedule save failed', e);
+    flashSaveError();
+    return false;
+  }
+}
+
+function render(){
+  const sunday = addDays(currentMonday,6);
+  const opts = {month:'short', day:'numeric'};
+  document.getElementById('weekRangeLabel').textContent =
+    currentMonday.toLocaleDateString('en-NZ',opts) + ' – ' + sunday.toLocaleDateString('en-NZ',opts);
+
+  const today = mondayOf(new Date());
+  const tag = isoDate(today)===isoDate(currentMonday) ? 'This week' :
+    (currentMonday < today ? 'Past week' : 'Upcoming week');
+  const wIdx = weekIndexFor(currentMonday);
+  document.getElementById('weekLabel').textContent =
+    wIdx ? `${tag} · Week ${wIdx}` : `${tag} · earlier cycle`;
+
+  document.getElementById('prevWeek').disabled = isoDate(currentMonday) <= isoDate(MIN_MONDAY);
+
+  const daysEl = document.getElementById('days');
+  daysEl.innerHTML='';
+  DAY_ORDER.forEach(day=>{
+    const dayEntries = currentEntries.filter(e=>e.day===day);
+    if(!dayEntries.length) return;
+    const group = document.createElement('div');
+    group.className='day-group';
+    const label = document.createElement('div');
+    label.className='day-label';
+    label.textContent = day;
+    group.appendChild(label);
+
+    dayEntries.forEach(e=>{
+      const stub = document.createElement('div');
+      stub.className = 'stub'+(e.completed?' done':'');
+      const shiftMins = e.completed ? (e.actual ?? e.planned) : e.planned;
+      const endMin = e.start + shiftMins;
+      const plannedPay = (e.planned/60)*rate;
+      const shiftPay = (shiftMins/60)*rate;
+      const amtLabel = e.completed
+        ? `$${shiftPay.toFixed(2)}`
+        : `$${plannedPay.toFixed(2)} planned`;
+      stub.innerHTML = `
+        <div class="check" data-id="${e.id}">${e.completed?'✓':''}</div>
+        <div class="stub-info">
+          <div class="site">${e.site}</div>
+          <div class="meta">${fmtClock(e.start)} – ${fmtClock(endMin)} · planned ${fmtHM(e.planned)} · ${amtLabel}</div>
+        </div>
+        <div class="dur-edit">
+          <span>actual</span>
+          <input type="number" min="0" step="5" data-id="${e.id}" class="actualInput"
+                 value="${e.completed ? (e.actual ?? e.planned) : e.planned}">
+          <span>min</span>
+        </div>
+        <div class="stamp">LOGGED</div>
+      `;
+      group.appendChild(stub);
+    });
+
+    const dayMinutes = dayEntries.reduce((sum,e)=>sum+(e.completed ? (e.actual ?? e.planned) : e.planned),0);
+    const dayPay = (dayMinutes/60)*rate;
+    const dayDone = dayEntries.every(e=>e.completed);
+    const dayTotal = document.createElement('div');
+    dayTotal.className = 'day-total';
+    dayTotal.innerHTML = `<span>${day} total</span><span>${fmtHM(dayMinutes)} · $${dayPay.toFixed(2)}${dayDone?'':' <em>(planned)</em>'}</span>`;
+    group.appendChild(dayTotal);
+
+    daysEl.appendChild(group);
+  });
+
+  // wire up checks
+  daysEl.querySelectorAll('.check').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const id = el.dataset.id;
+      const entry = currentEntries.find(x=>x.id===id);
+      const prevCompleted = entry.completed, prevActual = entry.actual;
+      entry.completed = !entry.completed;
+      if(entry.completed && entry.actual===null) entry.actual = entry.planned;
+      const ok = await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+      if(!ok){ entry.completed = prevCompleted; entry.actual = prevActual; }
+      render();
+    });
+  });
+  daysEl.querySelectorAll('.actualInput').forEach(el=>{
+    el.addEventListener('change', async ()=>{
+      const id = el.dataset.id;
+      const entry = currentEntries.find(x=>x.id===id);
+      const val = parseInt(el.value,10);
+      entry.actual = isNaN(val) ? entry.planned : val;
+      await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+      render();
+    });
+  });
+
+  // ledger
+  let logged=0, remaining=0;
+  currentEntries.forEach(e=>{
+    if(e.completed) logged += (e.actual ?? e.planned);
+    else remaining += e.planned;
+  });
+  document.getElementById('ledgerLogged').textContent = fmtHM(logged);
+  document.getElementById('ledgerRemaining').textContent = fmtHM(remaining);
+  document.getElementById('ledgerTravel').textContent = '$'+travelPay.toFixed(2);
+  const pay = (logged/60)*rate + travelPay;
+  document.getElementById('ledgerPay').textContent = '$'+pay.toFixed(2);
+  lastWeekPay = pay;
+
+  const paidBtn = document.getElementById('paidToggle');
+  paidBtn.textContent = currentPaid ? '✓ Paid (tap to undo)' : 'Mark as paid';
+  paidBtn.classList.toggle('is-paid', currentPaid);
+
+  renderExtras();
+  renderScheduleManager();
+  renderHistory();
+  renderDashboard();
+  renderMonthly();
+  renderMonthWidgets();
+
+  const cs = new Date(cycleStart+'T00:00:00');
+  const cycleWeek = weekIndexFor(mondayOf(new Date()));
+  document.getElementById('cycleProgress').textContent =
+    cycleWeek ? `Current cycle: ${cs.toLocaleDateString('en-NZ',{month:'short',day:'numeric'})} → in progress (week ${Math.min(cycleWeek,4)} of 4)`
+               : `Current cycle started ${cs.toLocaleDateString('en-NZ',{month:'short',day:'numeric'})}`;
+}
+
+document.getElementById('paidToggle').addEventListener('click', async ()=>{
+  const prev = currentPaid;
+  currentPaid = !currentPaid;
+  const ok = await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+  if(!ok) currentPaid = prev;
+  render();
+});
+
+function renderExtras(){
+  const listEl = document.getElementById('extrasList');
+  listEl.innerHTML='';
+  let total = 0;
+  if(!currentExtras.length){
+    listEl.innerHTML = '<div class="empty">Nothing added for this week yet.</div>';
+  }
+  currentExtras.forEach(x=>{
+    if(!x.settled) total += x.amount;
+    const row = document.createElement('div');
+    row.className = 'extra-row'+(x.settled?' settled':'');
+    row.innerHTML = `
+      <div class="settle" data-id="${x.id}" title="Mark paid/unpaid"></div>
+      <div class="desc">${x.desc}</div>
+      <div class="amt">$${x.amount.toFixed(2)}</div>
+      <button class="del" data-id="${x.id}" title="Remove">✕</button>
+    `;
+    listEl.appendChild(row);
+  });
+  document.getElementById('extrasTotal').textContent = '$'+total.toFixed(2);
+  document.getElementById('grandTotal').textContent = '$'+(lastWeekPay+total).toFixed(2);
+  lastExtrasOutstanding = total;
+
+  listEl.querySelectorAll('.settle').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const item = currentExtras.find(x=>x.id===el.dataset.id);
+      const prev = item.settled;
+      item.settled = !item.settled;
+      const ok = await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+      if(!ok) item.settled = prev;
+      renderExtras();
+      renderDashboard();
+    });
+  });
+  listEl.querySelectorAll('.del').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const idx = currentExtras.findIndex(x=>x.id===el.dataset.id);
+      const removed = currentExtras.splice(idx,1)[0];
+      const ok = await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+      if(!ok) currentExtras.splice(idx,0,removed);
+      renderExtras();
+      renderDashboard();
+    });
+  });
+}
+
+document.getElementById('extraAdd').addEventListener('click', async ()=>{
+  const descEl = document.getElementById('extraDesc');
+  const amtEl = document.getElementById('extraAmount');
+  const desc = descEl.value.trim();
+  const amount = parseFloat(amtEl.value);
+  if(!desc || isNaN(amount)) return;
+  const item = { id: Date.now().toString(36), desc, amount, settled:false, date: isoDate(new Date()) };
+  currentExtras.push(item);
+  const ok = await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+  if(!ok){ currentExtras.pop(); return; }
+  descEl.value=''; amtEl.value='';
+  renderExtras();
+  renderDashboard();
+});
+
+function renderScheduleManager(){
+  const listEl = document.getElementById('scheduleList');
+  listEl.innerHTML='';
+  if(!SCHEDULE.length){
+    listEl.innerHTML = '<div class="empty">No sites yet — add one below.</div>';
+  }
+  DAY_ORDER.forEach(day=>{
+    const items = SCHEDULE.filter(s=>s.day===day);
+    if(!items.length) return;
+    const group = document.createElement('div');
+    group.className='sched-day-group';
+    group.innerHTML = `<div class="sched-day-label">${day}</div>`;
+    items.forEach((s)=>{
+      const idx = SCHEDULE.indexOf(s);
+      const row = document.createElement('div');
+      row.className='sched-row';
+      row.innerHTML = `
+        <div class="site">${s.site}</div>
+        <div class="dur">${fmtHM(s.dur)}</div>
+        <button class="del" data-idx="${idx}" title="Remove from schedule">✕</button>
+      `;
+      group.appendChild(row);
+    });
+    listEl.appendChild(group);
+  });
+
+  listEl.querySelectorAll('.del').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const idx = parseInt(el.dataset.idx,10);
+      const removed = SCHEDULE.splice(idx,1)[0];
+      const ok = await saveSchedule(SCHEDULE);
+      if(!ok){ SCHEDULE.splice(idx,0,removed); return; }
+      updateFooterSites();
+      renderScheduleManager();
+    });
+  });
+}
+
+function updateFooterSites(){
+  const names = [...new Set(SCHEDULE.map(s=>s.site.toUpperCase()))];
+  document.getElementById('siteFooter').textContent = names.length ? names.join(' · ') : 'NO SITES YET';
+}
+
+document.getElementById('schedAdd').addEventListener('click', async ()=>{
+  const dayEl = document.getElementById('schedDay');
+  const siteEl = document.getElementById('schedSite');
+  const durEl = document.getElementById('schedDur');
+  const day = dayEl.value;
+  const site = siteEl.value.trim();
+  const dur = parseInt(durEl.value,10);
+  if(!site || isNaN(dur) || dur<=0) return;
+  if(SCHEDULE.find(s=>s.day===day && s.site.toLowerCase()===site.toLowerCase())) return;
+  SCHEDULE.push({day, site, dur});
+  const ok = await saveSchedule(SCHEDULE);
+  if(!ok){ SCHEDULE.pop(); return; }
+  siteEl.value=''; durEl.value='60';
+  updateFooterSites();
+  renderScheduleManager();
+  // pick up the new site in the currently viewed week too
+  const added = mergeScheduleIntoEntries(currentEntries);
+  if(added){ await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras); render(); }
+});
+
+async function renderHistory(){
+  const listEl = document.getElementById('historyList');
+  try{
+    const r = await storage.list('week:', false);
+    if(!r || !r.keys || !r.keys.length){
+      listEl.innerHTML = '<div class="empty">No completed weeks yet.</div>';
+      return;
+    }
+    const keys = r.keys
+      .filter(k=>k !== 'week:'+isoDate(currentMonday))
+      .filter(k=>k.replace('week:','') >= isoDate(MIN_MONDAY))
+      .sort()
+      .reverse()
+      .slice(0,8);
+    if(!keys.length){
+      listEl.innerHTML = '<div class="empty">No other weeks logged yet.</div>';
+      return;
+    }
+    listEl.innerHTML='';
+    for(const k of keys){
+      const res = await storage.get(k, false);
+      if(!res || !res.value) continue;
+      const data = JSON.parse(res.value);
+      const entries = Array.isArray(data) ? data : data.entries;
+      const paid = Array.isArray(data) ? false : !!data.paid;
+      let logged=0, planned=0;
+      entries.forEach(e=>{
+        planned += e.planned;
+        if(e.completed) logged += (e.actual ?? e.planned);
+      });
+      const pay = (logged/60)*rate + travelPay;
+      const wkStart = k.replace('week:','');
+      const row = document.createElement('div');
+      row.className='hist-row'+(paid?' paid':'');
+      row.innerHTML = `<span>${wkStart}${paid?' ✓':''}</span><span>${fmtHM(logged)} / ${fmtHM(planned)}</span><span class="pay">$${pay.toFixed(2)}</span>`;
+      row.addEventListener('click', ()=>{
+        currentMonday = new Date(wkStart+'T00:00:00');
+        loadAndRender();
+      });
+      listEl.appendChild(row);
+    }
+  }catch(e){
+    listEl.innerHTML = '<div class="empty">History unavailable.</div>';
+  }
+}
+
+async function renderDashboard(){
+  let weeksCount=0, totalLoggedMinutes=0, unpaidWeeksCount=0, unpaidLoggedMinutes=0, allPending=0;
+  try{
+    const r = await storage.list('week:', false);
+    if(r && r.keys && r.keys.length){
+      const keys = r.keys.filter(k=>k.replace('week:','') >= isoDate(MIN_MONDAY));
+      for(const k of keys){
+        const res = await storage.get(k, false);
+        if(!res || !res.value) continue;
+        const data = JSON.parse(res.value);
+        const entries = Array.isArray(data) ? data : data.entries;
+        const paid = Array.isArray(data) ? false : !!data.paid;
+        const weekExtras = Array.isArray(data) ? [] : (data.extras || []);
+        weekExtras.forEach(x=>{ if(!x.settled) allPending += x.amount; });
+        let weekLogged = 0;
+        entries.forEach(e=>{ if(e.completed) weekLogged += (e.actual ?? e.planned); });
+        if(weekLogged>0){
+          weeksCount++;
+          totalLoggedMinutes += weekLogged;
+          if(!paid){
+            unpaidWeeksCount++;
+            unpaidLoggedMinutes += weekLogged;
+          }
+        }
+      }
+    }
+  }catch(e){ console.warn('dashboard aggregation failed', e); }
+
+  const owed = (unpaidLoggedMinutes/60)*rate + travelPay*unpaidWeeksCount;
+  document.getElementById('dashWeeks').textContent = weeksCount;
+  document.getElementById('dashHours').textContent = fmtHM(totalLoggedMinutes);
+  document.getElementById('dashOwed').textContent = '$'+owed.toFixed(2);
+  document.getElementById('dashPending').textContent = '$'+allPending.toFixed(2);
+  document.getElementById('dashTotal').textContent = '$'+(owed+allPending).toFixed(2);
+}
+
+async function renderMonthly(){
+  const listEl = document.getElementById('monthlyList');
+  try{
+    const r = await storage.list('archive:', false);
+    if(!r || !r.keys || !r.keys.length){
+      listEl.innerHTML = '<div class="empty">No months closed yet.</div>';
+      return;
+    }
+    const keys = r.keys.sort().reverse();
+    listEl.innerHTML='';
+    for(const k of keys){
+      const res = await storage.get(k, false);
+      if(!res || !res.value) continue;
+      const rec = JSON.parse(res.value);
+      const row = document.createElement('div');
+      row.className='hist-row';
+      row.innerHTML = `<span>${rec.from} → ${rec.to}</span><span>${fmtHM(rec.totalMinutes)}</span><span class="pay">$${rec.totalPay.toFixed(2)}</span>`;
+      listEl.appendChild(row);
+    }
+  }catch(e){
+    listEl.innerHTML = '<div class="empty">Monthly history unavailable.</div>';
+  }
+}
+
+document.getElementById('closeMonthBtn').addEventListener('click', async ()=>{
+  const cs = new Date(cycleStart+'T00:00:00');
+  const confirmMsg = `Close the cycle starting ${cs.toLocaleDateString('en-NZ',{month:'short',day:'numeric'})} `+
+    `(4 weeks) and start numbering fresh at Week 1 for the next cycle?`;
+  if(!window.confirm(confirmMsg)) return;
+
+  let totalMinutes = 0, totalPay = 0;
+  for(let i=0;i<4;i++){
+    const m = addDays(cs, i*7);
+    const wk = await loadWeek(m);
+    let logged = 0;
+    wk.entries.forEach(e=>{ if(e.completed) logged += (e.actual ?? e.planned); });
+    if(logged>0){
+      totalMinutes += logged;
+      totalPay += (logged/60)*rate + travelPay;
+    }
+  }
+
+  const record = {
+    from: cycleStart,
+    to: isoDate(addDays(cs,27)),
+    totalMinutes, totalPay,
+    closedAt: isoDate(new Date())
+  };
+  try{
+    await withRetry(()=>storage.set('archive:'+cycleStart, JSON.stringify(record), false));
+  }catch(e){ flashSaveError(); return; }
+
+  cycleStart = isoDate(addDays(cs,28));
+  await saveSettings();
+  render();
+});
+
+async function loadAndRender(){
+  const wk = await loadWeek(currentMonday);
+  currentEntries = wk.entries;
+  currentPaid = wk.paid;
+  currentExtras = wk.extras;
+  render();
+}
+
+document.getElementById('prevWeek').addEventListener('click', ()=>{
+  if(isoDate(currentMonday) <= isoDate(MIN_MONDAY)) return;
+  currentMonday = addDays(currentMonday,-7);
+  loadAndRender();
+});
+document.getElementById('nextWeek').addEventListener('click', ()=>{
+  currentMonday = addDays(currentMonday,7);
+  loadAndRender();
+});
+document.getElementById('jumpToday').addEventListener('click', ()=>{
+  currentMonday = mondayOf(new Date());
+  loadAndRender();
+});
+document.getElementById('rateInput').addEventListener('change', async (e)=>{
+  rate = parseFloat(e.target.value)||0;
+  await saveSettings();
+  render();
+});
+document.getElementById('travelInput').addEventListener('change', async (e)=>{
+  travelPay = parseFloat(e.target.value)||0;
+  await saveSettings();
+  render();
+});
+
+async function renderMonthWidgets(){
+  const grid = document.getElementById('monthGrid');
+  const cs = new Date(cycleStart+'T00:00:00');
+  document.getElementById('monthTabHint').textContent =
+    'Cycle started '+cs.toLocaleDateString('en-NZ',{month:'short',day:'numeric'})+' — tap a week to open it';
+  const cards = [];
+  for(let i=0;i<4;i++){
+    const m = addDays(cs, i*7);
+    const wk = await loadWeek(m);
+    let logged=0, planned=0;
+    wk.entries.forEach(e=>{
+      planned += e.planned;
+      if(e.completed) logged += (e.actual ?? e.planned);
+    });
+    const pay = logged>0 ? (logged/60)*rate + travelPay : 0;
+    cards.push({idx:i+1, monday:m, logged, planned, pay, paid:wk.paid});
+  }
+  grid.innerHTML='';
+  const opts={month:'short',day:'numeric'};
+  cards.forEach(c=>{
+    const sun = addDays(c.monday,6);
+    const card = document.createElement('div');
+    card.className = 'month-card'+(c.paid?' paid':'');
+    card.innerHTML = `
+      <div class="mc-week">Week ${c.idx}</div>
+      <div class="mc-dates">${c.monday.toLocaleDateString('en-NZ',opts)} – ${sun.toLocaleDateString('en-NZ',opts)}</div>
+      <div class="mc-hours">${fmtHM(c.logged)} <span class="mc-planned">/ ${fmtHM(c.planned)}</span></div>
+      <div class="mc-pay">$${c.pay.toFixed(2)}</div>
+      <div class="mc-status">${c.paid?'✓ Paid':'Unpaid'}</div>
+    `;
+    card.addEventListener('click', ()=>{
+      currentMonday = c.monday;
+      showTab('week');
+      loadAndRender();
+    });
+    grid.appendChild(card);
+  });
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab-page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  window.scrollTo(0,0);
+  if(name==='dashboard'){ renderDashboard(); renderMonthly(); }
+  if(name==='month'){ renderMonthWidgets(); }
+}
+document.querySelectorAll('.tab-btn').forEach(b=>{
+  b.addEventListener('click', ()=>showTab(b.dataset.tab));
+});
+
+document.getElementById('resetScheduleBtn').addEventListener('click', async ()=>{
+  const msg = 'Reset your site list back to the original defaults (Pharmaco, Kia Puawai, Carson, '+
+    'Cognex, Mariposa, Red Cellar)? Existing logged weeks keep their history — this just fixes '+
+    'the site list used for new/blank shifts.';
+  if(!window.confirm(msg)) return;
+  SCHEDULE = DEFAULT_SCHEDULE.map(s=>({...s}));
+  const ok = await saveSchedule(SCHEDULE);
+  if(!ok) return;
+  updateFooterSites();
+  const added = mergeScheduleIntoEntries(currentEntries);
+  if(added) await saveWeek(currentMonday, currentEntries, currentPaid, currentExtras);
+  render();
+});
+
+(async function init(){
+  await loadSettings();
+  SCHEDULE = await loadSchedule();
+  updateFooterSites();
+  await loadAndRender();
+})();
+</script>
+</body>
+</html>
